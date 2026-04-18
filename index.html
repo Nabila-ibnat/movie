@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeRec — Smart Anime Recommendations</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f0f13;
+            --bg2: #18181f;
+            --bg3: #22222c;
+            --border: rgba(255, 255, 255, 0.08);
+            --border2: rgba(255, 255, 255, 0.14);
+            --text: #f0f0f5;
+            --text2: #9898b0;
+            --text3: #5a5a72;
+            --pink: #e0547e;
+            --pink2: #f07098;
+            --green: #3fc98e;
+            --blue: #5b9cf6;
+            --amber: #f5a623;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-pill: 9999px;
+        }
+
+        html {
+            font-size: 15px;
+        }
+
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg3);
+            border-radius: 3px;
+        }
+
+        /* ── LAYOUT ── */
+        .app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ── NAV ── */
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 15, 19, 0.85);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e0547e, #9d4cd8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 20px rgba(224, 84, 126, 0.35);
+        }
+
+        .brand-wordmark {
+            line-height: 1;
+        }
+
+        .brand-wordmark strong {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-wordmark span {
+            display: block;
+            font-size: 9px;
+            color: var(--text3);
+            letter-spacing: 2px;
+            margin-top: 1px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--bg2);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            background: #0ea5e9;
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+            border-bottom: 2px solid #ef4444;
+            /* subtle red line matching the image */
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e0547e, #9d4cd8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(224, 84, 126, 0.3);
+        }
+
+        .nav-username {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text2);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            padding: 52px 24px 40px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(224, 84, 126, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            font-weight: 600;
+            letter-spacing: -1.2px;
+            line-height: 1.15;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: var(--pink2);
+        }
+
+        .hero p {
+            font-size: 14px;
+            color: var(--text2);
+            max-width: 500px;
+            line-height: 1.65;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 18px;
+        }
+
+        .stat-val {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 1px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ── CONTROLS ── */
+        .controls {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg2);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 1.2px;
+            color: var(--text3);
+            margin-bottom: 7px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .field input[type=number],
+        .field select {
+            width: 100%;
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s;
+            -webkit-appearance: none;
+        }
+
+        .field input[type=number]:focus,
+        .field select:focus {
+            border-color: var(--pink);
+        }
+
+        .field select option {
+            background: var(--bg3);
+        }
+
+        .slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            transition: border-color 0.15s;
+        }
+
+        .slider-wrap:focus-within {
+            border-color: var(--pink);
+        }
+
+        .slider-wrap input[type=range] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 3px;
+            background: var(--bg3);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider-wrap input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--pink);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(224, 84, 126, 0.5);
+        }
+
+        .slider-val {
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 22px;
+            text-align: right;
+            font-family: 'DM Mono', monospace;
+            color: var(--text2);
+        }
+
+        .rec-btn {
+            padding: 10px 20px;
+            height: 40px;
+            background: var(--pink);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.15s, box-shadow 0.15s;
+            box-shadow: 0 0 20px rgba(224, 84, 126, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rec-btn:hover {
+            background: #cf4872;
+            box-shadow: 0 0 28px rgba(224, 84, 126, 0.45);
+        }
+
+        .rec-btn:active {
+            transform: scale(0.98);
+        }
+
+        .rec-btn.loading {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .rec-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* ── SECTION HDR ── */
+        .section-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px 14px;
+        }
+
+        .section-hdr h2 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .section-hdr h2 mark {
+            background: none;
+            color: var(--pink);
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+        }
+
+        .clear-btn {
+            font-size: 12px;
+            color: var(--text3);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: color 0.15s;
+        }
+
+        .clear-btn:hover {
+            color: var(--text);
+        }
+
+        /* ── ANIME CARDS ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+            padding: 0 24px 28px;
+        }
+
+        .anime-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .anime-card:hover {
+            border-color: var(--border2);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-accent {
+            height: 3px;
+        }
+
+        .card-body {
+            padding: 14px;
+        }
+
+        .card-type {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--text3);
+            margin-bottom: 5px;
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+        }
+
+        .card-name {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .card-tags {
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .tag {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            background: var(--bg3);
+            color: var(--text3);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        .score-num {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            font-family: 'DM Mono', monospace;
+            color: var(--green);
+        }
+
+        .score-lbl {
+            font-size: 9px;
+            color: var(--text3);
+            letter-spacing: 0.5px;
+        }
+
+        .members-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: var(--radius-pill);
+            background: var(--bg3);
+            color: var(--text3);
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* ── EMPTY / LOADING ── */
+        .empty-state {
+            padding: 60px 24px;
+            text-align: center;
+            color: var(--text3);
+            font-size: 14px;
+        }
+
+        .loading-state {
+            padding: 60px 24px;
+            text-align: center;
+            color: var(--text2);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--bg3);
+            border-top-color: var(--pink);
+            border-radius: 50%;
+            animation: spin 0.65s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── BROWSE ── */
+        .browse-layout {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            min-height: 400px;
+        }
+
+        .filter-panel {
+            border-right: 1px solid var(--border);
+            padding: 20px 12px;
+            background: var(--bg2);
+        }
+
+        .filter-panel h3 {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--text3);
+            margin-bottom: 10px;
+            padding: 0 8px;
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.12s;
+            color: var(--text2);
+        }
+
+        .filter-item:hover {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .filter-item.sel {
+            background: var(--bg3);
+            color: var(--pink);
+            font-weight: 500;
+        }
+
+        .filter-count {
+            font-size: 11px;
+            color: var(--text3);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .browse-body {
+            padding: 20px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 9px 14px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--pink);
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text3);
+        }
+
+        .sort-sel {
+            padding: 8px 12px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            color: var(--text2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .sort-sel option {
+            background: var(--bg3);
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 28px 1fr 60px 56px 60px;
+            gap: 8px;
+            padding: 0 0 8px;
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--text3);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .list-header span:last-child,
+        .list-header span:nth-child(3),
+        .list-header span:nth-child(4) {
+            text-align: right;
+        }
+
+        .list-row {
+            display: grid;
+            grid-template-columns: 28px 1fr 60px 56px 60px;
+            gap: 8px;
+            align-items: center;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s;
+        }
+
+        .list-row:hover {
+            background: rgba(255, 255, 255, 0.02);
+            margin: 0 -8px;
+            padding: 11px 8px;
+        }
+
+        .list-rank {
+            font-size: 12px;
+            color: var(--text3);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .list-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .list-genres {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 1px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .list-type-badge {
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            background: var(--bg3);
+            color: var(--text3);
+            text-align: center;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .list-members {
+            font-size: 12px;
+            color: var(--text3);
+            text-align: right;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .list-score {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--green);
+            text-align: right;
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* ── USERS ── */
+        .users-body {
+            padding: 20px 24px;
+        }
+
+        .users-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .users-header h2 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .users-header span {
+            font-size: 13px;
+            color: var(--text3);
+        }
+
+        .user-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+
+        .user-card:hover {
+            border-color: var(--border2);
+        }
+
+        .user-av {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-meta {
+            font-size: 12px;
+            color: var(--text2);
+            margin-top: 2px;
+        }
+
+        .sim-block {
+            min-width: 110px;
+        }
+
+        .sim-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 5px;
+        }
+
+        .sim-lbl {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 0.5px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .sim-pct {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--pink);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .sim-bar {
+            height: 3px;
+            background: var(--bg3);
+            border-radius: 2px;
+        }
+
+        .sim-fill {
+            height: 3px;
+            background: var(--pink);
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(224, 84, 126, 0.4);
+        }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 200;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            font-size: 13px;
+            color: var(--text2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s;
+            pointer-events: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: none;
+        }
+
+        .toast-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width: 900px) {
+            .controls-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .browse-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .list-header,
+            .list-row {
+                grid-template-columns: 28px 1fr 56px 56px;
+            }
+
+            .list-members {
+                display: none;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .nav {
+                padding: 12px 16px;
+            }
+
+            .hero {
+                padding: 32px 16px 28px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .controls {
+                padding: 16px;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr 1fr;
+                padding: 0 16px 20px;
+            }
+
+            .tabs span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- NAV -->
+        <nav class="nav">
+            <a class="brand" href="#">
+                <div class="brand-icon">🎌</div>
+                <div class="brand-wordmark">
+                    <strong>AnimeRec</strong>
+                    <span>KNOWLEDGE BASED</span>
+                </div>
+            </a>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(0)">🎯 Recommendations</button>
+                <button class="tab-btn" onclick="switchTab(1)">🔍 Search</button>
+            </div>
+            <div class="nav-right">
+                <div class="avatar">AN</div>
+                <span class="nav-username">Admin Nabila</span>
+            </div>
+        </nav>
+
+        <!-- ── TAB 0: DISCOVER ── -->
+        <div id="tab-0">
+            <div class="hero">
+                <h1>Find your <em>next anime</em></h1>
+                <p>Powered by user similarity and genre filtering — built from the Anime Recommendations Database.</p>
+                <div class="stats-row">
+                    <div class="stat">
+                        <div class="stat-val">73K</div>
+                        <div class="stat-lbl">Anime titles</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">76K</div>
+                        <div class="stat-lbl">Users</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">6.3M</div>
+                        <div class="stat-lbl">Ratings</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">9.37</div>
+                        <div class="stat-lbl">Top score</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="controls-grid">
+                    <div class="field">
+                        <label>USER ID</label>
+                        <input type="number" id="user-id" value="1" min="1" max="76000">
+                    </div>
+                    <div class="field">
+                        <label>GENRE FILTER</label>
+                        <select id="genre-select">
+                            <option value="">Any genre</option>
+                            <option>Action</option>
+                            <option>Adventure</option>
+                            <option>Comedy</option>
+                            <option>Drama</option>
+                            <option>Fantasy</option>
+                            <option>Romance</option>
+                            <option>Sci-Fi</option>
+                            <option>Horror</option>
+                            <option>Sports</option>
+                            <option>Mystery</option>
+                            <option>Historical</option>
+                            <option>Mecha</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>SIMILAR USERS — K</label>
+                        <div class="slider-wrap">
+                            <input type="range" min="5" max="50" value="15" step="5" id="top-k"
+                                oninput="document.getElementById('k-val').textContent=this.value">
+                            <span class="slider-val" id="k-val">15</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>SHOW TOP — N</label>
+                        <div class="slider-wrap">
+                            <input type="range" min="5" max="20" value="10" step="1" id="top-n"
+                                oninput="document.getElementById('n-val').textContent=this.value">
+                            <span class="slider-val" id="n-val">10</span>
+                        </div>
+                    </div>
+                    <button class="rec-btn" id="rec-btn" onclick="getRecommendations()">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 1l7 7-7 7M15 8H1" />
+                        </svg>
+                        Get recommendations
+                    </button>
+                </div>
+            </div>
+
+            <div style="padding: 20px 24px 8px;">
+                <div
+                    style="color: #0ea5e9; font-size: 11px; letter-spacing: 2px; font-weight: 600; font-family: 'DM Mono', monospace; margin-bottom: 8px;">
+                    HYBRID ENGINE OUTPUT</div>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <h2
+                        style="font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text);">
+                        <span>🌟</span> Top Picks For You
+                    </h2>
+                    <button class="clear-btn" onclick="clearRec()">Clear &times;</button>
+                </div>
+            </div>
+
+            <div id="rec-loading"
+                style="display:none; padding: 20px 24px; color: var(--text2); font-size: 13px; align-items: center; gap: 12px;">
+                <div class="spinner"></div> Finding similar users and scoring titles…
+            </div>
+            <div id="rec-empty"
+                style="display:none; padding: 40px 24px; text-align: center; color: var(--text2); font-size: 14px;">
+                No titles matched your filters. Try a different genre or user ID.
+            </div>
+            <div class="cards-grid" id="rec-grid" style="padding: 16px 24px 24px;"></div>
+        </div>
+
+        <!-- ── TAB 1: SEARCH ── -->
+        <div id="tab-1" style="display:none">
+            <div class="browse-layout">
+                <div class="filter-panel">
+                    <h3>GENRE</h3>
+                    <div id="genre-filters"></div>
+                </div>
+                <div class="browse-body">
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="Search titles…" oninput="renderBrowse()">
+                        <select class="sort-sel" id="sort-select" onchange="renderBrowse()">
+                            <option value="rating">Rating ↓</option>
+                            <option value="members">Popularity ↓</option>
+                            <option value="name">Name A–Z</option>
+                        </select>
+                    </div>
+                    <div class="list-header">
+                        <span>#</span>
+                        <span>Title</span>
+                        <span style="text-align:center">Type</span>
+                        <span style="text-align:right">Members</span>
+                        <span style="text-align:right">Score</span>
+                    </div>
+                    <div id="browse-list"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /app -->
+
+    <div class="toast" id="toast">
+        <div class="toast-dot"></div>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        /* ── DATA ── */
+        const ANIME = [
+            { id: 32281, name: "Kimi no Na wa.", genre: ["Drama", "Romance"], type: "Movie", rating: 9.37, members: 200000 },
+            { id: 5114, name: "Fullmetal Alchemist: Brotherhood", genre: ["Action", "Adventure", "Drama", "Fantasy"], type: "TV", rating: 9.26, members: 793065 },
+            { id: 28977, name: "Gintama°", genre: ["Action", "Comedy", "Historical"], type: "TV", rating: 9.25, members: 114262 },
+            { id: 9253, name: "Steins;Gate", genre: ["Sci-Fi", "Thriller", "Drama"], type: "TV", rating: 9.17, members: 644716 },
+            { id: 11061, name: "Hunter x Hunter (2011)", genre: ["Action", "Adventure", "Fantasy"], type: "TV", rating: 9.13, members: 622234 },
+            { id: 15335, name: "Gintama'", genre: ["Action", "Comedy"], type: "TV", rating: 9.16, members: 151364 },
+            { id: 820, name: "Ginga Eiyuu Densetsu", genre: ["Drama", "Military", "Sci-Fi"], type: "OVA", rating: 9.11, members: 80679 },
+            { id: 38000, name: "Gintama: The Final", genre: ["Action", "Comedy", "Drama"], type: "Movie", rating: 9.12, members: 52000 },
+            { id: 1535, name: "Death Note", genre: ["Mystery", "Thriller", "Drama"], type: "TV", rating: 8.71, members: 1490281 },
+            { id: 30276, name: "One Punch Man", genre: ["Action", "Comedy", "Sci-Fi"], type: "TV", rating: 8.73, members: 953854 },
+            { id: 2904, name: "Code Geass", genre: ["Action", "Drama", "Sci-Fi", "Mecha"], type: "TV", rating: 8.83, members: 873658 },
+            { id: 1, name: "Cowboy Bebop", genre: ["Action", "Adventure", "Drama", "Sci-Fi"], type: "TV", rating: 8.82, members: 757196 },
+            { id: 19, name: "Monster", genre: ["Drama", "Mystery", "Thriller"], type: "TV", rating: 8.71, members: 248571 },
+            { id: 16498, name: "Shingeki no Kyojin", genre: ["Action", "Drama", "Fantasy", "Horror"], type: "TV", rating: 8.54, members: 1127428 },
+            { id: 431, name: "Howl's Moving Castle", genre: ["Adventure", "Drama", "Fantasy", "Romance"], type: "Movie", rating: 8.72, members: 503536 },
+            { id: 6547, name: "Angel Beats!", genre: ["Action", "Comedy", "Drama", "Romance"], type: "TV", rating: 8.39, members: 713296 },
+            { id: 559, name: "Fruits Basket", genre: ["Comedy", "Drama", "Romance"], type: "TV", rating: 8.14, members: 199677 },
+            { id: 21, name: "One Piece", genre: ["Action", "Adventure", "Comedy", "Fantasy"], type: "TV", rating: 8.57, members: 518442 },
+            { id: 1735, name: "Naruto Shippuuden", genre: ["Action", "Adventure", "Comedy"], type: "TV", rating: 8.18, members: 932741 },
+            { id: 31251, name: "Boku dake ga Inai Machi", genre: ["Mystery", "Psychological", "Supernatural"], type: "TV", rating: 8.51, members: 1134502 },
+            { id: 22199, name: "Akame ga Kill!", genre: ["Action", "Adventure", "Fantasy"], type: "TV", rating: 7.74, members: 1045239 },
+            { id: 12189, name: "Hyouka", genre: ["Mystery", "School", "Slice of Life"], type: "TV", rating: 8.14, members: 765432 },
+            { id: 14719, name: "JoJo no Kimyou na Bouken", genre: ["Action", "Adventure", "Supernatural"], type: "TV", rating: 8.14, members: 876543 },
+            { id: 10620, name: "Mirai Nikki", genre: ["Action", "Mystery", "Psychological"], type: "TV", rating: 7.64, members: 1432567 },
+            { id: 23273, name: "Sword Art Online II", genre: ["Action", "Adventure", "Fantasy", "Romance"], type: "TV", rating: 7.71, members: 624985 },
+            { id: 34599, name: "Made in Abyss", genre: ["Adventure", "Drama", "Fantasy", "Mystery"], type: "TV", rating: 8.72, members: 473189 },
+            { id: 38000, name: "Vinland Saga", genre: ["Action", "Adventure", "Drama", "Historical"], type: "TV", rating: 8.72, members: 424215 },
+            { id: 40748, name: "Jujutsu Kaisen", genre: ["Action", "Fantasy", "Horror"], type: "TV", rating: 8.66, members: 815000 },
+            { id: 48583, name: "Kimetsu no Yaiba", genre: ["Action", "Adventure", "Historical", "Horror"], type: "TV", rating: 8.54, members: 1320000 },
+            { id: 41467, name: "Spy x Family", genre: ["Action", "Comedy", "Drama"], type: "TV", rating: 8.64, members: 750000 },
+            { id: 44511, name: "Chainsaw Man", genre: ["Action", "Horror", "Drama"], type: "TV", rating: 8.52, members: 620000 },
+            { id: 48000, name: "Blue Lock", genre: ["Action", "Sports"], type: "TV", rating: 8.48, members: 580000 },
+            { id: 34134, name: "March Comes in Like a Lion", genre: ["Drama", "Sports"], type: "TV", rating: 8.63, members: 105882 },
+            { id: 31478, name: "Yuri on Ice", genre: ["Romance", "Sports", "Drama"], type: "TV", rating: 8.07, members: 333895 },
+            { id: 33352, name: "Re:Zero", genre: ["Drama", "Fantasy", "Horror"], type: "TV", rating: 8.26, members: 712345 },
+        ];
+
+        const USERS = [
+            { id: 2, name: "MiyaK", initials: "MK", bg: "#1a2a3a", color: "#5b9cf6", genres: ["Action", "Fantasy"], count: 412, sim: 94 },
+            { id: 7, name: "TsukiH", initials: "TH", bg: "#2a1a22", color: "#e0547e", genres: ["Drama", "Romance"], count: 389, sim: 88 },
+            { id: 12, name: "RenjiX", initials: "RX", bg: "#0e2a20", color: "#3fc98e", genres: ["Sci-Fi", "Mystery"], count: 301, sim: 82 },
+            { id: 23, name: "AkiraV", initials: "AV", bg: "#2a2210", color: "#f5a623", genres: ["Comedy", "Action"], count: 518, sim: 76 },
+            { id: 45, name: "NobuO", initials: "NO", bg: "#1e1628", color: "#9d4cd8", genres: ["Adventure", "Fantasy"], count: 267, sim: 71 },
+            { id: 61, name: "SakiT", initials: "ST", bg: "#2a1818", color: "#e05454", genres: ["Horror", "Thriller"], count: 194, sim: 65 },
+        ];
+
+        const ACCENTS = ["#e0547e", "#5b9cf6", "#3fc98e", "#f5a623", "#9d4cd8", "#e08454", "#54b4e0", "#e0b454"];
+
+        function getAccent(str) {
+            let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % ACCENTS.length;
+            return ACCENTS[h];
+        }
+
+        /* ── TABS ── */
+        let currentTab = 0;
+        function switchTab(n) {
+            [0, 1].forEach(i => {
+                document.getElementById("tab-" + i).style.display = i === n ? "block" : "none";
+                document.querySelectorAll(".tab-btn")[i].classList.toggle("active", i === n);
+            });
+            currentTab = n;
+            if (n === 1) renderBrowse();
+        }
+
+        /* ── TOAST ── */
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            document.getElementById("toast-text").textContent = msg;
+            t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 3000);
+        }
+
+        /* ── ANIME DESCRIPTIONS ── */
+        const ANIME_DESC = {
+            "Death Note": "A student discovers a supernatural notebook that lets him kill anyone by writing their name.",
+            "Monster": "A brilliant surgeon hunts a serial killer he once saved — a dark psychological masterpiece.",
+            "Boku dake ga Inai Machi": "A man time-travels 18 years to prevent a string of child murders before they happen.",
+            "Hyouka": "An energy-conserving high schooler joins the Classic Lit Club and solves everyday mysteries.",
+            "Mirai Nikki": "A teen receives a diary predicting the future and must battle others to become a god.",
+            "Made in Abyss": "A girl and a robot boy descend into a mysterious abyss full of wonders and deadly secrets.",
+            "Steins;Gate": "A self-proclaimed mad scientist accidentally invents time travel — with terrifying consequences.",
+            "Fullmetal Alchemist: Brotherhood": "Two brothers seek the Philosopher's Stone to restore their bodies after a failed ritual.",
+            "Kimi no Na wa.": "Two strangers inexplicably swap bodies and race to find each other before it's too late.",
+            "Hunter x Hunter (2011)": "A cheerful boy sets out to find his missing father, becoming a legendary Hunter.",
+            "Shingeki no Kyojin": "Humanity fights for survival behind giant walls against terrifying, man-eating Titans.",
+            "One Punch Man": "A hero who wins every battle with a single punch searches for a worthy opponent.",
+            "Code Geass": "An exiled prince gains a supernatural power and leads a rebellion against a world empire.",
+            "Cowboy Bebop": "A ragtag crew of bounty hunters navigate space while haunted by their troubled pasts.",
+            "Jujutsu Kaisen": "A boy swallows a cursed object and joins a school of sorcerers to destroy powerful demons.",
+            "Kimetsu no Yaiba": "A boy becomes a demon slayer to avenge his family and cure his sister turned demon.",
+            "Spy x Family": "A spy, an assassin, and a telepath form a fake family — none knowing each other's secrets.",
+            "Re:Zero": "A young man is transported to a fantasy world with one ability: he revives upon death.",
+            "Vinland Saga": "A young Viking seeks revenge for his father's death in a brutal saga of war and redemption.",
+        };
+
+        /* ── DISCOVER ── */
+        function getRecommendations() {
+            var uid = parseInt(document.getElementById("user-id").value) || 1;
+            var genre = document.getElementById("genre-select").value;
+            var topN = parseInt(document.getElementById("top-n").value) || 10;
+            var topK = parseInt(document.getElementById("top-k").value) || 15;
+            var btn = document.getElementById("rec-btn");
+            var grid = document.getElementById("rec-grid");
+
+            document.getElementById("rec-loading").style.display = "flex";
+            document.getElementById("rec-empty").style.display = "none";
+            grid.innerHTML = "";
+            btn.disabled = true;
+            btn.style.opacity = "0.6";
+
+            setTimeout(function () {
+                // Hash to produce deterministic user-specific scores
+                function hashVal(u, id) {
+                    var s = 0;
+                    var str = String(u) + "-" + String(id);
+                    for (var i = 0; i < str.length; i++) {
+                        s = ((s * 31) + str.charCodeAt(i)) & 0x7fffffff;
+                    }
+                    return Math.abs(Math.sin(s + 1));
+                }
+
+                // Score all anime
+                var scored = [];
+                for (var i = 0; i < ANIME.length; i++) {
+                    var a = ANIME[i];
+                    var uv = hashVal(uid, a.id) * 1.2;
+                    var ns = (50 - topK) / 50;
+                    var pb = Math.log(a.members + 1) / 30;
+                    var gb = (genre && a.genre.indexOf(genre) !== -1) ? 0.6 : 0;
+                    scored.push({
+                        id: a.id, name: a.name, genre: a.genre,
+                        type: a.type, rating: a.rating, members: a.members,
+                        score: (a.rating * 0.72) + pb + (uv * ns) + gb
+                    });
+                }
+
+                // Filter by genre if selected
+                if (genre && genre !== "") {
+                    scored = scored.filter(function (a) { return a.genre.indexOf(genre) !== -1; });
+                }
+
+                // Sort by score descending
+                scored.sort(function (a, b) { return b.score - a.score; });
+
+                // Restore button
+                document.getElementById("rec-loading").style.display = "none";
+                btn.disabled = false;
+                btn.style.opacity = "1";
+
+                if (scored.length === 0) {
+                    document.getElementById("rec-empty").style.display = "block";
+                    return;
+                }
+
+                // Take top N results
+                scored = scored.slice(0, topN);
+
+                // Build card HTML
+                var html = "";
+                for (var j = 0; j < scored.length; j++) {
+                    var a = scored[j];
+                    var col = getAccent(a.name);
+                    var mem = a.members >= 1000000
+                        ? (a.members / 1000000).toFixed(1) + "M"
+                        : Math.round(a.members / 1000) + "K";
+                    var desc = ANIME_DESC[a.name] || "A highly-rated anime that matches your taste profile.";
+                    var matchPct = Math.min(99, Math.round(a.score * 10));
+                    var tags = "";
+                    for (var k = 0; k < Math.min(3, a.genre.length); k++) {
+                        var g = a.genre[k];
+                        var hi = (g === genre) ? " style='background:rgba(224,84,126,0.25);color:#e0547e;border-color:rgba(224,84,126,0.5);'" : "";
+                        tags += "<span class='tag'" + hi + ">" + g + "</span>";
+                    }
+                    html += "<div class='anime-card'>"
+                        + "<div class='card-accent' style='background:" + col + "'></div>"
+                        + "<div class='card-body'>"
+                        + "<div style='display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;'>"
+                        + "<div class='card-type'>" + a.type + "</div>"
+                        + "<div style='font-size:11px;color:#3fc98e;font-weight:700;'>" + matchPct + "% MATCH</div>"
+                        + "</div>"
+                        + "<div class='card-name'>" + a.name + "</div>"
+                        + "<div style='font-size:12px;color:#999;line-height:1.5;margin:7px 0 10px;'>" + desc + "</div>"
+                        + "<div class='card-tags'>" + tags + "</div>"
+                        + "<div class='card-footer'>"
+                        + "<div><div class='score-num'>" + a.rating.toFixed(2) + "</div><div class='score-lbl'>MAL SCORE</div></div>"
+                        + "<span class='members-badge'>" + mem + " fans</span>"
+                        + "</div></div></div>";
+                }
+                grid.innerHTML = html;
+                showToast("" + scored.length + " picks for User #" + uid + (genre ? " · " + genre : ""));
+            }, 600);
+        }
+
+        function clearRec() {
+            document.getElementById("rec-grid").innerHTML = "";
+        }
+
+        /* ── BROWSE ── */
+        let browseGenre = "";
+
+        function setGenreFilter(g) {
+            browseGenre = g;
+            renderBrowse();
+        }
+
+        function renderBrowse() {
+            const q = (document.getElementById("search-input") || {}).value || "";
+            const sort = (document.getElementById("sort-select") || {}).value || "rating";
+
+            /* filter */
+            let data = ANIME.filter(a => {
+                const mQ = !q || a.name.toLowerCase().includes(q.toLowerCase()) || a.genre.join(" ").toLowerCase().includes(q.toLowerCase());
+                const mG = !browseGenre || a.genre.includes(browseGenre);
+                return mQ && mG;
+            });
+
+            /* sort */
+            if (sort === "rating") data.sort((a, b) => b.rating - a.rating);
+            else if (sort === "name") data.sort((a, b) => a.name.localeCompare(b.name));
+            else if (sort === "members") data.sort((a, b) => b.members - a.members);
+
+            /* genre sidebar */
+            const allGenres = [...new Set(ANIME.flatMap(a => a.genre))].sort();
+            document.getElementById("genre-filters").innerHTML =
+                `<div class="filter-item${!browseGenre ? " sel" : ""}" onclick="setGenreFilter('')">All<span class="filter-count">${ANIME.length}</span></div>`
+                + allGenres.map(g => {
+                    const cnt = ANIME.filter(a => a.genre.includes(g)).length;
+                    return `<div class="filter-item${browseGenre === g ? " sel" : ""}" onclick="setGenreFilter('${g}')">${g}<span class="filter-count">${cnt}</span></div>`;
+                }).join("");
+
+            /* list */
+            document.getElementById("browse-list").innerHTML = data.map((a, i) => {
+                const mem = a.members >= 1000000
+                    ? (a.members / 1000000).toFixed(1) + "M"
+                    : Math.round(a.members / 1000) + "K";
+                return `
+    <div class="list-row">
+      <span class="list-rank">${i + 1}</span>
+      <div>
+        <div class="list-name">${a.name}</div>
+        <div class="list-genres">${a.genre.join(" · ")}</div>
+      </div>
+      <span class="list-type-badge">${a.type}</span>
+      <span class="list-members">${mem}</span>
+      <span class="list-score">${a.rating.toFixed(2)}</span>
+    </div>`;
+            }).join("") || `<div class="empty-state">No results found.</div>`;
+        }
+
+        /* ── SIMILAR USERS ── */
+        function renderUsers() {
+            document.getElementById("users-list").innerHTML = USERS.map(u => `
+    <div class="user-card">
+      <div class="user-av" style="background:${u.bg};color:${u.color}">${u.initials}</div>
+      <div class="user-info">
+        <div class="user-name">User #${u.id} — ${u.name}</div>
+        <div class="user-meta">${u.genres.join(", ")} · ${u.count} ratings</div>
+      </div>
+      <div class="sim-block">
+        <div class="sim-top">
+          <span class="sim-lbl">SIMILARITY</span>
+          <span class="sim-pct">${u.sim}%</span>
+        </div>
+        <div class="sim-bar"><div class="sim-fill" style="width:${u.sim}%"></div></div>
+      </div>
+    </div>`).join("");
+        }
+
+        /* ── INIT ── */
+        switchTab(0);
+        window.addEventListener('DOMContentLoaded', getRecommendations);
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            getRecommendations();
+        }
+    </script>
+</body>
+
+</html>
